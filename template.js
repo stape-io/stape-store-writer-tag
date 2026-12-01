@@ -5,6 +5,7 @@ const getTimestampMillis = require('getTimestampMillis');
 const getType = require('getType');
 const sendHttpRequest = require('sendHttpRequest');
 const encodeUriComponent = require('encodeUriComponent');
+const makeNumber = require('makeNumber');
 const makeString = require('makeString');
 const generateRandom = require('generateRandom');
 
@@ -19,7 +20,8 @@ if (url && url.lastIndexOf('https://gtm-msr.appspot.com/', 0) === 0) {
 }
 
 const documentId = data.documentKey || generateDocumentId();
-const documentUrl = getStapeStoreDocumentUrl(data, documentId);
+const documentUrl =
+  getStapeStoreDocumentUrl(data, documentId) + getIncrementQueryString(data);
 const method = data.storeMerge ? 'PATCH' : 'PUT';
 const input = data.addEventData ? eventData : {};
 
@@ -107,6 +109,28 @@ function getStapeStoreDocumentUrl(data, documentId) {
   return storeBaseUrl + '/' + enc(documentId);
 }
 
+function getIncrementQueryString(data) {
+  if (
+    !data.storeMerge ||
+    !data.incrementOrDecrementValue ||
+    !data.customDataIncrementOrDecrementList
+  ) {
+    return '';
+  }
+
+  const incrementParams = [];
+  data.customDataIncrementOrDecrementList.forEach((row) => {
+    const fieldName = makeString(row.name || '');
+    const count = parseWholeNumber(row.count);
+    if (!fieldName || getType(count) !== 'number') return;
+
+    const delta = row.operation === 'decrement' ? -count : count;
+    incrementParams.push('increment.' + enc(fieldName) + '=' + enc(delta));
+  });
+
+  return incrementParams.length ? '?' + incrementParams.join('&') : '';
+}
+
 function generateDocumentId() {
   const rnd = makeString(generateRandom(1000000000, 2147483647));
 
@@ -119,6 +143,30 @@ function generateDocumentId() {
 
 function isUIFieldTrue(field) {
   return [true, 'true', 1, '1'].indexOf(field) !== -1;
+}
+
+function parseWholeNumber(value) {
+  const MAX_SAFE_INTEGER = 9007199254740991;
+  let number;
+
+  const valueType = getType(value);
+  if (valueType === 'number') {
+    number = value;
+  } else if (valueType === 'string') {
+    const trimmedValue = value.trim();
+    const firstChar = trimmedValue.charAt(0);
+    const digits = firstChar === '-' || firstChar === '+' ? trimmedValue.slice(1) : trimmedValue;
+    if (!digits) return;
+    for (let i = 0; i < digits.length; i++) {
+      if ('0123456789'.indexOf(digits.charAt(i)) === -1) return;
+    }
+    number = makeNumber(trimmedValue);
+  } else {
+    return;
+  }
+
+  if (number % 1 !== 0 || number > MAX_SAFE_INTEGER || number < -MAX_SAFE_INTEGER) return;
+  return number;
 }
 
 function enc(data) {

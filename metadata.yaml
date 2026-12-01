@@ -1,6 +1,8 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/stape-store-writer-tag'
 versions:
+  - sha: 176ff783266cc5e380dccbe1e6a4520dfeebea76
+    changeNotes: Added increment/decrement of numeric fields.
   - sha: ad468c96b8ebc51a3c651ff449385921258ca009
     changeNotes: Stape Store was renamed to Stape Data Store.
   - sha: 4ec35f24d644f844a6e34bc9a936d68c26aabb88
