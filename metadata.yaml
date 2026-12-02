@@ -1,6 +1,8 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/stape-store-writer-tag'
 versions:
+  - sha: e1065462ad0a51cf4599c2cb4ae460c31625e527
+    changeNotes: Aligned Custom Data table button text.
   - sha: 176ff783266cc5e380dccbe1e6a4520dfeebea76
     changeNotes: Added increment/decrement of numeric fields.
   - sha: ad468c96b8ebc51a3c651ff449385921258ca009
