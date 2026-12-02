@@ -124,7 +124,7 @@ ___TEMPLATE_PARAMETERS___
           }
         ],
         "type": "SIMPLE_TABLE",
-        "newRowButtonText": "Add property"
+        "newRowButtonText": "Add field"
       },
       {
         "type": "CHECKBOX",
@@ -874,6 +874,9 @@ setup: |-
 
 
 ___NOTES___
+
+2026-12-02 - Change Notes:
+  - Rename the Custom Data table button from Add property to Add field, so it matches the increment/decrement table
 
 2026-12-01 - Change Notes:
   - Add increment/decrement of numeric fields: each row is sent as an increment.<field>=<delta> query parameter, so the Stape Data Store updates counters atomically; rows with an empty field name or a non-whole-number count are skipped
